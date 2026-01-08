@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion du comportement de la classe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f8;
+      color: #222;
+    }
+    header {
+      background: #3b82f6;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    main {
+      padding: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    h2 {
+      margin-top: 30px;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+    .flex {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    .card h3 {
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    input, select, button, textarea {
+      margin-top: 4px;
+      padding: 6px 8px;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+      border-radius: 4px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+    }
+    button.secondary {
+      background: #6b7280;
+    }
+    button.danger {
+      background: #ef4444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+    }
+    .badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+    .points-pos {
+      color: #16a34a;
+      font-weight: bold;
+    }
+    .points-neg {
+      color: #dc2626;
+      font-weight: bold;
+    }
+    .small {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #e5e7eb;
+      margin-right: 4px;
+    }
+    .highlight {
+      background: #dbeafe;
+    }
+    .right {
+      text-align: right;
+    }
+    .mt-10 { margin-top: 10px; }
+    .mt-5 { margin-top: 5px; }
+    .qr {
+      margin-top: 10px;
+      text-align: center;
+    }
+    .qr img {
+      max-width: 120px;
+    }
+    @media (max-width: 800px) {
+      .flex {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Gestion du comportement de la classe</h1>
+  <div class="small" id="resume-global"></div>
+</header>
+
+<main>
+  <!-- Gestion des élèves -->
+  <section class="card">
+    <h2>Élèves</h2>
+    <div class="flex">
+      <div style="flex: 1 1 250px;">
+        <h3>Ajouter / modifier un élève</h3>
+        <label>Nom de l'élève</label>
+        <input type="text" id="eleve-nom" placeholder="Ex : Alice Dupont">
+        <label>Classe / groupe (optionnel)</label>
+        <input type="text" id="eleve-classe" placeholder="Ex : 5A">
+        <button class="mt-10" onclick="ajouterEleve()">Ajouter l'élève</button>
+        <div class="small mt-10">Clique sur un élève dans la liste pour le sélectionner.</div>
+      </div>
+      <div style="flex: 2 1 400px;">
+        <h3>Liste des élèves</h3>
+        <table id="table-eleves">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Classe</th>
+              <th>Points</th>
+              <th>Badges</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rempli en JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Points et actions -->
+  <section class="card">
+    <h2>Points & comportement</h2>
+    <div class="flex">
+      <div style="flex: 1 1 260px;">
+        <h3>Ajouter des points</h3>
+        <label>Élève sélectionné</label>
+        <div id="eleve-selection" class="small">Aucun élève sélectionné</div>
+
+        <label class="mt-10">Type de comportement</label>
+        <select id="action-type">
+          <option value="participation">Participation</option>
+          <option value="entraide">Entraide</option>
+          <option value="travail">Travail sérieux</option>
+          <option value="bruit">Bruit</option>
+          <option value="retard">Retard</option>
+          <option value="autre">Autre</option>
+        </select>
+
+        <label>Valeur des points</label>
+        <select id="action-valeur">
+          <option value="1">+1 (positif)</option>
+          <option value="2">+2 (très positif)</option>
+          <option value="-1">-1 (négatif)</option>
+          <option value="-2">-2 (très négatif)</option>
+        </select>
+
+        <label>Commentaire (optionnel)</label>
+        <textarea id="action-commentaire" rows="2" placeholder="Ex : A beaucoup participé aujourd'hui"></textarea>
+
+        <button class="mt-10" onclick="ajouterPoints()">Valider</button>
+      </div>
+
+      <div style="flex: 2 1 400px;">
+        <h3>Historique récent</h3>
+        <table id="table-actions">
+          <thead>
+            <tr>
+              <th>Élève</th>
+              <th>Type</th>
+              <th>Points</th>
+              <th>Date</th>
+              <th>Commentaire</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rempli en JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistiques et classement -->
+  <section class="card">
+    <h2>Classement & statistiques</h2>
+    <div class="flex">
+      <div style="flex: 1 1 300px;">
+        <h3>Classement des élèves</h3>
+        <table id="table-classement">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Élève</th>
+              <th>Points</th>
+              <th>Badges</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rempli en JS -->
+          </tbody>
+        </table>
+      </div>
+      <div style="flex: 1 1 300px;">
+        <h3>Détails de l'élève sélectionné</h3>
+        <div id="details-eleve" class="small">
+          Sélectionne un élève dans la liste pour voir ses détails.
+        </div>
+        <div class="qr" id="qr-eleve"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sauvegarde -->
+  <section class="card">
+    <h2>Gestion des données</h2>
+    <button class="secondary" onclick="reinitialiser()">Réinitialiser toutes les données</button>
+    <div class="small mt-5">
+      Les données sont stockées dans le navigateur (localStorage).  
+      Tu peux envoyer ce fichier HTML sur un site (Netlify, GitHub Pages, etc.) et tout fonctionnera.
+    </div>
+  </section>
+</main>
+
+<script>
+  // --- Données et stockage ---
+
+  let eleves = [];
+  let actions = [];
+  let eleveSelectionneId = null;
+
+  function chargerDonnees() {
+    const e = localStorage.getItem("classe_eleves");
+    const a = localStorage.getItem("classe_actions");
+    eleves = e ? JSON.parse(e) : [];
+    actions = a ? JSON.parse(a) : [];
+  }
+
+  function sauvegarderDonnees() {
+    localStorage.setItem("classe_eleves", JSON.stringify(eleves));
+    localStorage.setItem("classe_actions", JSON.stringify(actions));
+  }
+
+  // --- Utilitaires ---
+
+  function genererId() {
+    return Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+  }
+
+  function formatDate(d) {
+    const date = new Date(d);
+    return date.toLocaleDateString("fr-FR") + " " + date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function calculerBadgesPourEleve(eleveId) {
+    const act = actions.filter(a => a.eleveId === eleveId);
+    const badges = [];
+
+    const participation = act.filter(a => a.type === "participation" && a.valeur > 0).length;
+    if (participation >= 3) badges.push("Super participation");
+
+    const entraide = act.filter(a => a.type === "entraide" && a.valeur > 0).length;
+    if (entraide >= 5) badges.push("Aide ses camarades");
+
+    const negatifsRecents = act.slice(-10).filter(a => a.valeur < 0).length;
+    if (negatifsRecents === 0 && act.length >= 5) badges.push("Semaine exemplaire");
+
+    return badges;
+  }
+
+  function getEleveById(id) {
+    return eleves.find(e => e.id === id);
+  }
+
+  // --- Gestion des élèves ---
+
+  function ajouterEleve() {
+    const nom = document.getElementById("eleve-nom").value.trim();
+    const classe = document.getElementById("eleve-classe").value.trim();
+
+    if (!nom) {
+      alert("Merci d'indiquer un nom d'élève.");
+      return;
+    }
+
+    const eleve = {
+      id: genererId(),
+      nom,
+      classe,
+      points: 0
+    };
+    eleves.push(eleve);
+    document.getElementById("eleve-nom").value = "";
+    document.getElementById("eleve-classe").value = "";
+    sauvegarderDonnees();
+    rafraichirAffichage();
+  }
+
+  function supprimerEleve(id) {
+    if (!confirm("Supprimer cet élève et toutes ses actions ?")) return;
+    eleves = eleves.filter(e => e.id !== id);
+    actions = actions.filter(a => a.eleveId !== id);
+    if (eleveSelectionneId === id) eleveSelectionneId = null;
+    sauvegarderDonnees();
+    rafraichirAffichage();
+  }
+
+  function selectionnerEleve(id) {
+    eleveSelectionneId = id;
+    rafraichirAffichage();
+  }
+
+  // --- Points & actions ---
+
+  function ajouterPoints() {
+    if (!eleveSelectionneId) {
+      alert("Sélectionne d'abord un élève dans la liste.");
+      return;
+    }
+    const type = document.getElementById("action-type").value;
+    const valeur = parseInt(document.getElementById("action-valeur").value, 10);
+    const commentaire = document.getElementById("action-commentaire").value.trim();
+
+    const eleve = getEleveById(eleveSelectionneId);
+    eleve.points = (eleve.points || 0) + valeur;
+
+    const action = {
+      id: genererId(),
+      eleveId: eleveSelectionneId,
+      type,
+      valeur,
+      commentaire,
+      date: new Date().toISOString()
+    };
+    actions.push(action);
+
+    document.getElementById("action-commentaire").value = "";
+    sauvegarderDonnees();
+    rafraichirAffichage();
+  }
+
+  // --- Réinitialisation ---
+
+  function reinitialiser() {
+    if (!confirm("Tu es sûr de vouloir tout effacer ?")) return;
+    eleves = [];
+    actions = [];
+    eleveSelectionneId = null;
+    sauvegarderDonnees();
+    rafraichirAffichage();
+  }
+
+  // --- Affichage ---
+
+  function rafraichirAffichage() {
+    afficherEleves();
+    afficherActions();
+    afficherClassement();
+    afficherDetailsEleve();
+    afficherResumeGlobal();
+  }
+
+  function afficherEleves() {
+    const tbody = document.querySelector("#table-eleves tbody");
+    tbody.innerHTML = "";
+
+    eleves.forEach(eleve => {
+      const tr = document.createElement("tr");
+      if (eleve.id === eleveSelectionneId) tr.classList.add("highlight");
+
+      const badges = calculerBadgesPourEleve(eleve.id);
+
+      tr.innerHTML = `
+        <td><a href="#" onclick="selectionnerEleve('${eleve.id}');return false;">${eleve.nom}</a></td>
+        <td>${eleve.classe || "-"}</td>
+        <td>${eleve.points || 0}</td>
+        <td>${badges.map(b => `<span class="badge">${b}</span>`).join("")}</td>
+        <td>
+          <button class="secondary" onclick="selectionnerEleve('${eleve.id}')">Sélectionner</button>
+          <button class="danger" onclick="supprimerEleve('${eleve.id}')">Supprimer</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const sel = document.getElementById("eleve-selection");
+    if (!eleveSelectionneId) {
+      sel.textContent = "Aucun élève sélectionné";
+    } else {
+      const e = getEleveById(eleveSelectionneId);
+      sel.textContent = e ? e.nom + " (" + (e.classe || "sans classe") + ")" : "Aucun élève sélectionné";
+    }
+  }
+
+  function afficherActions() {
+    const tbody = document.querySelector("#table-actions tbody");
+    tbody.innerHTML = "";
+
+    const dernieres = [...actions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 20);
+
+    dernieres.forEach(a => {
+      const eleve = getEleveById(a.eleveId);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${eleve ? eleve.nom : "?"}</td>
+        <td>${a.type}</td>
+        <td class="${a.valeur > 0 ? "points-pos" : "points-neg"}">${a.valeur > 0 ? "+" : ""}${a.valeur}</td>
+        <td>${formatDate(a.date)}</td>
+        <td>${a.commentaire || ""}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function afficherClassement() {
+    const tbody = document.querySelector("#table-classement tbody");
+    tbody.innerHTML = "";
+
+    const tri = [...eleves].sort((a, b) => (b.points || 0) - (a.points || 0));
+
+    tri.forEach((e, index) => {
+      const badges = calculerBadgesPourEleve(e.id);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td><a href="#" onclick="selectionnerEleve('${e.id}');return false;">${e.nom}</a></td>
+        <td>${e.points || 0}</td>
+        <td>${badges.map(b => `<span class="pill">${b}</span>`).join("")}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function afficherDetailsEleve() {
+    const div = document.getElementById("details-eleve");
+    const qrDiv = document.getElementById("qr-eleve");
+    qrDiv.innerHTML = "";
+
+    if (!eleveSelectionneId) {
+      div.textContent = "Sélectionne un élève dans la liste pour voir ses détails.";
+      return;
+    }
+
+    const e = getEleveById(eleveSelectionneId);
+    if (!e) {
+      div.textContent = "Élève introuvable.";
+      return;
+    }
+
+    const act = actions.filter(a => a.eleveId === e.id);
+    const total = e.points || 0;
+    const positives = act.filter(a => a.valeur > 0).length;
+    const negatives = act.filter(a => a.valeur < 0).length;
+    const badges = calculerBadgesPourEleve(e.id);
+
+    div.innerHTML = `
+      <strong>${e.nom}</strong> (${e.classe || "sans classe"})<br>
+      <span class="small">Points totaux : <strong>${total}</strong></span><br>
+      <span class="small">Actions : ${act.length} (positives : ${positives}, négatives : ${negatives})</span><br>
+      <div class="mt-5">Badges : ${badges.length ? badges.map(b => `<span class="badge">${b}</span>`).join("") : "<span class='small'>Aucun badge pour l'instant</span>"}</div>
+    `;
+
+    // QR code via API publique (simple)
+    const url = encodeURIComponent("eleve://" + e.id);
+    const src = "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=" + url;
+    qrDiv.innerHTML = `<div class="small">QR code de l'élève (identifiant interne) :</div><img src="${src}" alt="QR code">`;
+  }
+
+  function afficherResumeGlobal() {
+    const div = document.getElementById("resume-global");
+    const totalEleves = eleves.length;
+    const totalActions = actions.length;
+    const totalPoints = eleves.reduce((s, e) => s + (e.points || 0), 0);
+    div.textContent = `${totalEleves} élève(s) • ${totalActions} action(s) • ${totalPoints} point(s) cumulés`;
+  }
+
+  // --- Initialisation ---
+
+  chargerDonnees();
+  rafraichirAffichage();
+</script>
+
+</body>
+</html>
